@@ -28,11 +28,11 @@ except AttributeError:                 # numpy < 2.0
 # ============================================================
 # USER DEFINED CONSTANTS
 # ============================================================
-PATH     = "d:/2020/snails/results/rats/new/un"
-FILENAME = "11d23080.abf"   # Input ABF file
+PATH     = "d:/2020/snails/results/rats/sim/Pyr/"
+FILENAME = "24n29001.abf"   # Input ABF file
 
 # Cell identification (None if not applicable)
-CELL_ID   = "un"
+CELL_ID   = "Pyr"
 CONDITION = "Ctrl"                   # e.g. "Control", "Drug_X_10uM"
 
 VOLTAGE_CHANNEL = 0                # Voltage recording channel
@@ -57,10 +57,10 @@ MIN_AP_AMPLITUDE_MV = 10.0         # mV, minimum AP amplitude (vs rest)
 #rats
 BASELINE_START_MS     = None       # None = start of sweep
 BASELINE_END_MS       = 100.0     # None = first 10% of sweep
-STEADY_STATE_START_MS = 1000.00     # None = last 20% of sweep
-STEADY_STATE_END_MS   = 1400.0     # None = end of sweep
-TAU_FIT_START_MS      = 928.3     # None = BASELINE_END_MS
-TAU_FIT_END_MS        = 957.3     # None = STEADY_STATE_START_MS
+STEADY_STATE_START_MS = 1270.00     # None = last 20% of sweep
+STEADY_STATE_END_MS   = 1319.0     # None = end of sweep
+TAU_FIT_START_MS      = 1221.0     # None = BASELINE_END_MS
+TAU_FIT_END_MS        = 1256.0     # None = STEADY_STATE_START_MS
 PASSIVE_SWEEP_NUMBER  = 5         # sweep used for passive properties
 
 # --- Output / behaviour --------------------------------------
