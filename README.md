@@ -38,7 +38,7 @@ _Example window of Passive Properties_
 All the way there are options to save figures for current results, and finally, if you are satisfied with results, save final table with "Save CSV" button.
 
 ## Analysis
-For further analysis here is R scripts reading final CSV table and analyze it.
+For further analysis here are R scripts uploaded, they reading final CSV table and analyze it.
 
 ![snail](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig2.png)
 _Example of analysis of snail **_Helix lucorum_** giant neurons_
