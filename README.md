@@ -50,7 +50,7 @@ _Example of analysis of rats' neurons_
 _Example of analysis of mice cardiomyocytes APs by Snailfit alone_
 
 ![dros](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig6.png)
-_Example of analysis of Drosophila extracellular records of sensory neurons APs by Snailfit alone_
+_Example of analysis of Drosophila extracellular recordings of sensory neurons APs by Snailfit alone_
 
 ## File repository
 **https://doi.org/10.5281/zenodo.25454257**
