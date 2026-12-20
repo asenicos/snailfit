@@ -17,7 +17,7 @@ Additional installation of PySide6/Qt package is needed for GUI, type in prompt 
 
  `pip3 install pyside6`
  
-Sanilfit have dependencies on the PyABF, SciPy, NumPy, and Matplotlib libraries for correct functioning, so you will need to install them:
+Snailfit have dependencies on the PyABF, SciPy, NumPy, and Matplotlib libraries for correct functioning, so you will need to install them:
 
  `conda install matplotlib scipy pyabf numpy os csv`
 
