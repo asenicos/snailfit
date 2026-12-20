@@ -37,5 +37,20 @@ _Example window of Passive Properties_
 
 All the way there are options to save figures for current results, and finally, if you are satisfied with results, save final table with "Save CSV" button.
 
+## Analysis
+For further analysis here is R scripts reading final CSV table and analyze it.
+
+![snail](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig2.png)
+_Example of analysis of snail **_Helix lucorum_** giant neurons_
+
+![rats](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig3.png)
+_Example of analysis of rats' neurons_
+
+![cardio](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig5.png)
+_Example of analysis of mice cardiomyocytes APs by Snailfit alone_
+
+![dros](https://github.com/asenicos/snailfit/blob/d09d74e1aec6b405a88a162c43a9e49b9ccfbd69/fig6.png)
+_Example of analysis of Drosophila extracellular records of sensory neurons APs by Snailfit alone_
+
 ## File repository
 **https://doi.org/10.5281/zenodo.25454257**
