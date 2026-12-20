@@ -22,7 +22,7 @@ Snailfit have dependencies on the PyABF, SciPy, NumPy, and Matplotlib libraries 
  `conda install matplotlib scipy pyabf numpy os csv`
 
 ## Usage
-After successful run you have options to load electrophysiological recordings from ABF or CSV file. Then choose the voltage and optionally current channels, press "Apply channels". Check the "Options" — set the correct coefficients of voltage and current channels, name the cell and conditions you analyze. Additional parameters are availilable for fine tuning to parameters of your preparation. If you have current channel in your recording, you can set markers for calculating Rin, C and Tau from hyperpolarizing step. Then press "Detect APs" - use it again if you change any options for update. Voltage trace(s) will be shown with red dots marked detected APs. 
+After successful run you have options to load electrophysiological recordings from ABF or CSV file. Then choose the voltage and optionally current channels, press "Apply channels". Check the "Options" — set the correct coefficients of voltage and current channels, name the cell and conditions you analyze. Additional parameters are availilable for fine tuning to parameters of your preparation. If you have current channel in your recording, you can set markers for calculating Rin, C and Tau from hyperpolarizing step ("Apply markers"). Then press "Detect APs" - use it again if you change any options for update. Voltage trace(s) will be shown with red dots marked detected APs. 
 
 ![ap_first_window](https://github.com/asenicos/snailfit/blob/302a978396c1f56317543466d0066fab84e801ee/all_aps_view.png)
 _Traces and detected APs from example data file._
@@ -31,7 +31,11 @@ Then you go to "AP Browser" tab to check if the parameters of detected spikes ar
 ![ap_browser](https://github.com/asenicos/snailfit/blob/5cd735875cb45a0451c1453c13a221ede5c4cc4c/ap_browser.png)
 _Example window of AP Browser_
 
-In "Passive Properties" tab, if you have current channel and markers are set correctly, you can calculate Tau for you hyperpolarizing step by exponential fit (Rin calculated from steady-state region). All the way there are options to save figures for current results, and finally, if you are satisfied with results, save final table with "Save CSV" button.
+In "Passive Properties" tab, if you have current channel and markers are set correctly, you can calculate Tau for you hyperpolarizing step by exponential fit (Rin calculated from steady-state region). 
+![passive](https://github.com/asenicos/snailfit/blob/36c15738746e69ec05afdf9a998bf3e0ac696b22/passive.png)
+_Example window of Passive Properties_
+
+All the way there are options to save figures for current results, and finally, if you are satisfied with results, save final table with "Save CSV" button.
 
 
 
