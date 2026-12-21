@@ -19,7 +19,7 @@ Additional installation of PySide6/Qt package is needed for GUI, type in prompt 
  
 Snailfit have dependencies on the PyABF, SciPy, NumPy, and Matplotlib libraries for correct functioning, so you will need to install them:
 
- `pip3 install matplotlib scipy pyabf numpy os csv`
+ `pip3 install matplotlib scipy pyabf numpy`
 
 ## Usage
 After successful run you have options to load electrophysiological recordings from ABF or CSV file. Then choose the voltage and optionally current channels, press "Apply channels". Check the "Options" — set the correct coefficients of voltage and current channels, name the cell and conditions you analyze. Additional parameters are availilable for fine tuning to parameters of your preparation. If you have current channel in your recording, you can set markers for calculating Rin, C and Tau from hyperpolarizing step ("Apply markers"). Then press "Detect APs" - use it again if you change any options for update. Voltage trace(s) will be shown with red dots marked detected APs. 
