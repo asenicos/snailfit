@@ -2,7 +2,7 @@
 <p align="center">
 <img align = "center" src="https://github.com/asenicos/snailfit/blob/dcc2a27e9b05b8a9d379a8dcf81decb385d75055/snailfit_logo.jpg">
 <p>
-
+![snailfit_logo](https://github.com/asenicos/snailfit/blob/dc58641c8dd34f2dac9e4b0add6f38e6828239ef/snailfit_logo.jpg)
 Snailfit is an open Python 3-written neuroinformatic tool with optional PySide6/Qt graphic user interface for automatic calculation of electrophysiological signatures from recordings.
 
 ## Keywords
