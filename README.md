@@ -1,7 +1,6 @@
 # Snailfit — an open automatic tool for measuring biophysical parameters from electrophysiological recordings.
 <p align="center">
 <img align = "center" src="https://github.com/asenicos/snailfit/blob/dcc2a27e9b05b8a9d379a8dcf81decb385d75055/snailfit_logo.jpg">
-![snailfit_logo](https://github.com/asenicos/snailfit/blob/dcc2a27e9b05b8a9d379a8dcf81decb385d75055/snailfit_logo.jpg)
 <p>
 
 Snailfit is an open Python 3-written neuroinformatic tool with optional PySide6/Qt graphic user interface for automatic calculation of electrophysiological signatures from recordings.
