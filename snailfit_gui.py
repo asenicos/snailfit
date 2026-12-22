@@ -132,6 +132,100 @@ PASSIVE_DISPLAY_ORDER = [
 
 _NO_CHANNEL = 999    # combo data value meaning "no current channel"
 
+# --- About window ---------------------------------------------------------
+SNAILFIT_GUI_VERSION = "1.0"      # shown in the About window
+# optional logo: drop your own image as snailfit_logo.png / .jpg / .jpeg next
+# to this file; with none found the logo area shows a short hint instead.
+LOGO_FILE_NAME = "snailfit_logo.png"
+
+# CSV output-column definitions, embedded from par_table.docx so the
+# GUI works without python-docx. Fields: (column_number, csv_header,
+# units, level, description). "#section#" marks a group separator.
+CSV_PARAM_DEFS = [
+('1', 'filename', '-', 'file', 'Name of the analyzed ABF file (repeated on every row so results from different files can be merged).'),
+('2', 'total_aps_in_file', 'count', 'file', 'Total number of action potentials detected in this file across all analyzed sweeps.'),
+('3', 'cell_id', '-', 'file', 'User-entered cell identifier copied from the CELL_ID constant (blank if not set).'),
+('4', 'condition', '-', 'file', 'User-entered experimental condition copied from the CONDITION constant (e.g. control or drug).'),
+('5', 'dvdt_threshold_mV_per_ms', 'mV/ms', 'file', 'The dV/dt value (DVDT_THRESHOLD) at which the AP foot was defined during the backward walk from the steepest upstroke slope.'),
+('6', 'voltage_channel', '-', 'file', 'Index of the ABF ADC channel carrying the membrane voltage recording.'),
+('7', 'current_channel', '-', 'file', 'Index of the ABF ADC channel carrying the injected current recording (blank if set to None).'),
+('8', 'path', '-', 'file', 'Folder from which the ABF was read and into which all figures and CSV files were written.'),
+('9', 'passive_tau_ms', 'ms', 'passive', 'Membrane time constant from a single-exponential fit to the voltage response of the passive sweep (default sweep 5) over the fit window (default 3277-4400 ms).'),
+('10', 'passive_rin_MOhm', 'MOhm', 'passive', 'Input resistance calculated as the absolute voltage deflection divided by the absolute current step (mV/nA = MOhm).'),
+('11', 'passive_cm_nF', 'nF', 'passive', 'Membrane capacitance calculated as tau/Rin (ms/MOhm = nF) assuming a single-compartment cell.'),
+('12', 'passive_A_mV', 'mV', 'passive', 'Amplitude parameter A of the fitted exponential V(t) = A*exp(-t/tau) + C (negative for a hyperpolarizing step).'),
+('13', 'passive_C_mV', 'mV', 'passive', 'Asymptotic voltage C of the fitted exponential (the level the membrane relaxes toward).'),
+('14', 'passive_dv_mV', 'mV', 'passive', 'Voltage deflection produced by the step = mean steady-state voltage minus mean baseline voltage.'),
+('15', 'passive_di_nA', 'nA', 'passive', 'Current step amplitude = mean steady-state current minus mean baseline current.'),
+('16', 'passive_v_baseline_mV', 'mV', 'passive', 'Mean membrane voltage before the step in the baseline window (default 0-1000 ms of the passive sweep).'),
+('17', 'passive_v_steady_mV', 'mV', 'passive', 'Mean membrane voltage at the end of the step in the steady-state window (default 4400-4700 ms).'),
+('18', 'passive_i_baseline_nA', 'nA', 'passive', 'Mean injected current in the baseline window (i.e. the holding current before the step).'),
+('19', 'passive_i_steady_nA', 'nA', 'passive', 'Mean injected current in the steady-state window (holding current plus the step).'),
+('20', 'sweep_number', '-', 'sweep', 'Zero-based index of the ABF sweep in which this AP was detected.'),
+('21', 'num_aps_in_sweep', 'count', 'sweep', 'Number of accepted APs in this sweep (repeated on every row of the sweep).'),
+('22', 'ap_number', '-', 'ap', 'One-based ordinal of this AP among the merged candidate peaks of the sweep; rejected candidates can leave gaps in the numbering.'),
+('23', 'isi_ms', 'ms', 'ap', 'Interspike interval from the previous AP peak to this peak within the same sweep (blank for the first AP).'),
+('24', 'peak_time_ms', 'ms', 'ap', 'Time of the maximum voltage of this AP measured from the start of the sweep.'),
+('25', 'peak_voltage_mV', 'mV', 'ap', 'Membrane voltage at the AP peak (the most depolarized sample).'),
+('26', 'threshold_time_ms', 'ms', 'ap', 'Time of the AP foot found by walking backward from the steepest upstroke until the 2 ms-smoothed dV/dt drops below DVDT_THRESHOLD (fallback: 10% of amplitude for very fast rises).'),
+('27', 'threshold_voltage_mV', 'mV', 'ap', 'Membrane voltage at the detected threshold; it serves as the 0% reference for all amplitude fractions and tau calculations.'),
+('28', 'threshold20_time_ms', 'ms', 'ap', 'Alternative threshold time defined as the first upstroke sample where dV/dt reaches 20 mV/ms.'),
+('29', 'threshold20_voltage_mV', 'mV', 'ap', 'Membrane voltage at the 20 mV/ms threshold point (blank if the upstroke never reaches that slope).'),
+('30', 'resting_baseline_mV', 'mV', 'ap', 'Global resting level of the sweep calculated as the mean voltage of its first ~1000 ms.'),
+('31', 'local_baseline_mV', 'mV', 'ap', 'Pre-spike voltage level calculated as the median of the 12-2 ms window before threshold; it is the reference for all AHP measurements.'),
+('32', 'amplitude_mV', 'mV', 'ap', 'AP amplitude measured from the global resting baseline to the peak (not from threshold).'),
+('33', 'half_amplitude_voltage_mV', 'mV', 'ap', 'Voltage exactly halfway between threshold and peak (V_thr + 0.5*(V_peak - V_thr)); this is the level at which the half-width is measured.'),
+('34', 'half_width_ms', 'ms', 'ap', 'Duration between the rising and falling crossings of the half-amplitude voltage; the falling search extends up to the next peak.'),
+('35', 'width_20_ms', 'ms', 'ap', 'Duration between the rising and falling crossings of the voltage at 20% of the threshold-to-peak amplitude.'),
+('36', 'rise_time_ms', 'ms', 'ap', 'Time from the detected threshold to the AP peak (duration of the upstroke).'),
+('37', 'fall_time_ms', 'ms', 'ap', 'Time from the AP peak down to the falling half-amplitude crossing (partial repolarization time).'),
+('38', 'area_under_ap_mV_ms', 'mV*ms', 'ap', 'Integral of voltage above the resting baseline from threshold until the voltage returns to the threshold level (a charge-like measure of spike size).'),
+('39', 'baseline_to_baseline_area_mV_ms', 'mV*ms', 'ap', 'Total absolute area between trace and local baseline (above plus below) from the last baseline crossing before the spike to the AHP return (blank if no return).'),
+('40', 'max_dvdt_mV_per_ms', 'mV/ms', 'ap', 'Maximum rate of rise (steepest upstroke slope) found between threshold and peak.'),
+('41', 'min_dvdt_mV_per_ms', 'mV/ms', 'ap', 'Most negative rate of fall (steepest repolarization slope) found after the peak within the local AP window.'),
+('42', 'rise_tau_10_90_ms', 'ms', 'ap', 'Exponential-equivalent rise time constant = transit time from 10% to 90% of the threshold-to-peak amplitude on the upstroke divided by ln(9) = 2.197 (ln = natural logarithm).'),
+('43', 'rise_tau_20_80_ms', 'ms', 'ap', 'Exponential-equivalent rise time constant = transit time from 20% to 80% amplitude on the upstroke divided by ln(4) = 1.386.'),
+('44', 'rise_tau_50_90_ms', 'ms', 'ap', 'Exponential-equivalent rise time constant = transit time from 50% to 90% amplitude on the upstroke divided by ln(1.8) = 0.588.'),
+('45', 'decay_tau_90_50_ms', 'ms', 'ap', 'Exponential-equivalent decay time constant = transit time from 90% down to 50% amplitude on the falling phase divided by ln(1.8) = 0.588; the search stops at 500 ms or at the next peak.'),
+('46', 'decay_tau_90_10_ms', 'ms', 'ap', 'Exponential-equivalent decay time constant = transit time from 90% down to 10% amplitude on the falling phase divided by ln(9) = 2.197.'),
+('47', 'time_to_half_rise_ms', 'ms', 'ap', 'Time from threshold to the rising half-amplitude crossing (first half of the upstroke).'),
+('48', 'time_to_max_rise_ms', 'ms', 'ap', 'Time from threshold to the point of maximum upstroke slope.'),
+('49', 'time_to_max_decay_ms', 'ms', 'ap', 'Time from the peak to the point of most negative slope (fastest repolarization).'),
+('50', 'ahp_found', 'bool', 'ap', 'TRUE when a trough at least AHP_MIN_AMPLITUDE (default 1 mV) below the local baseline was accepted as a genuine AHP.'),
+('51', 'ahp_min_voltage_mV', 'mV', 'ap', 'Raw (unsmoothed) membrane voltage at the detected AHP trough.'),
+('52', 'ahp_min_time_ms', 'ms', 'ap', 'Time of the AHP trough measured from the start of the sweep.'),
+('53', 'ahp_amplitude_mV', 'mV', 'ap', 'Depth of the AHP = local baseline voltage minus trough voltage (positive number).'),
+('54', 'peak_to_ahp_amplitude_mV', 'mV', 'ap', 'Total voltage excursion from the AP peak down to the AHP trough (may be filled even when ahp_found is FALSE because the trough was too shallow).'),
+('55', 'ahp_latency_ms', 'ms', 'ap', 'Time from the AP peak to the AHP trough (repolarization latency).'),
+('56', 'threshold_to_ahp_latency_ms', 'ms', 'ap', 'Time from the AP threshold to the AHP trough.'),
+('57', 'ahp_duration_ms', 'ms', 'ap', 'Time from the AHP trough until the voltage recovers back to the local baseline (blank if no return within the search window).'),
+('58', 'ahp_return_time_ms', 'ms', 'ap', 'Absolute time at which the recovering voltage crosses the local baseline upward (linearly interpolated between samples).'),
+('59', 'total_ap_duration_ms', 'ms', 'ap', 'Duration of the whole spike-plus-AHP event from the centre of the pre-threshold baseline window to the AHP return.'),
+('60', 'ahp_area_mV_ms', 'mV*ms', 'ap', 'Absolute integral of voltage below the local baseline from the AP peak to the AHP return (size of the hyperpolarizing phase).'),
+('61', 'ahp_recovery_speed_mV_per_ms', 'mV/ms', 'ap', 'Average slope of the recovery = AHP depth divided by AHP duration.'),
+('62', 'ahp_max_recovery_dvdt_mV_per_ms', 'mV/ms', 'ap', 'Steepest instantaneous slope reached during the recovery from the trough back to baseline.'),
+('63', 'ahp_recovery_tau_ms', 'ms', 'ap', 'Time constant of a single exponential fitted to the trough-to-baseline recovery segment (blank if no return or if the fit failed).'),
+('64', 'sweep_isi_mean_ms', 'ms', 'sweep', 'Mean of all interspike intervals within this sweep.'),
+('65', 'sweep_isi_cv', '-', 'sweep', 'Firing irregularity within the sweep = sample standard deviation of ISIs divided by their mean (blank with fewer than 3 APs).'),
+('66', 'amp_ratio_2_1', '-', 'sweep', 'Amplitude of the second AP divided by the first; filled only on the first sweep with at least two APs; values below 1 indicate spike accommodation.'),
+('67', 'amp_ratio_last_first', '-', 'sweep', 'Amplitude of the last AP divided by the first; filled only on the sweep with the most APs.'),
+('68', 'isi_ratio_23_12', '-', 'sweep', 'Second ISI (AP2->AP3) divided by the first ISI (AP1->AP2); filled only on the first sweep with at least two ISIs; values above 1 indicate firing slows down.'),
+('69', 'isi_ratio_last_first', '-', 'sweep', 'Last ISI divided by the first ISI; filled only on the sweep with the most APs.'),
+('70', 'accommodation_sweep', 'bool', 'sweep', 'TRUE if this sweep was used for at least one of the accommodation ratios above.'),
+('71', 'steady_state_current_nA', 'nA', 'sweep', 'Absolute mean injected current in the steady-state window (default 4400-4700 ms) of the sweep containing the first AP of the files.'),
+('72', 'global_isi_mean_ms', 'ms', 'global', 'Mean of all interspike intervals pooled across every analyzed sweep of the file.'),
+('73', 'global_isi_sd_ms', 'ms', 'global', 'Sample standard deviation (n-1 denominator) of the pooled interspike intervals.'),
+('74', 'global_isi_cv', '-', 'global', 'Pooled ISI standard deviation divided by the pooled mean (overall firing irregularity).'),
+('75', 'total_isis', 'count', 'global', 'Number of interspike intervals pooled across the file (each sweep contributes one fewer interval than it has APs).'),
+('76', 'APD20_ms_peak_to_ahp_min', 'ms', 'ap', 'Time to reach 20% amplitude repolarization from peak to AHP trough, ms.'),
+('77', 'APD50_ms_peak_to_ahp_min', 'ms', 'ap', 'Time to reach 50% amplitude repolarization from peak to AHP trough, ms.'),
+('78', 'APD90_ms_peak_to_ahp_min', 'ms', 'ap', 'Time to reach 90% amplitude repolarization from peak to AHP trough, ms.'),
+('#section#', 'R scripts also visualize calculated parameters using values from above:', '', '', ''),
+('79', 'spike_height_mV', 'mV', 'ap', 'Voltage difference between peak and threshold, peak_voltage_mV - threshold_voltage_mV.'),
+('80', 'ahp_depth_mV', 'mV', 'ap', 'Voltage difference between threshold and AHP minimum, threshold_voltage_mV - ahp_min_voltage_mV'),
+('81', 'repolarization_time_ms', 'ms', 'ap', 'Time from the AP peak to the AHP through, ahp_min_time_ms-peak_time_ms.'),
+('82', 'peak_to_ahp_ratio', '-', 'ap', 'Ratio of AP peak amplitude measured from the threshold to the AHP amplitude measured from the\nthreshold, spike_height_mV / ahp_depth_mV.'),]
+
 fmt = sf._fmt        # console-safe number formatting, straight from pipeline
 
 
@@ -195,7 +289,7 @@ class AnalysisWorker(QThread):
         super().__init__()
         self.abf = abf
         self._opts = dict(detect_opts or {})
-        self.filepath = filename        # CSV names of the first-AP trace
+        self.filepath = filename        # base name passed to the annotation step
         self.out_dir = out_dir          # output folder for that trace
         self.v_channel = v_channel      # voltage recording channel
         self.i_channel = i_channel      # current recording channel (None ok)
@@ -250,13 +344,16 @@ class AnalysisWorker(QThread):
             stats = sf.calculate_accommodation_and_isi(results)
             try:
                 # one file-level annotation: |mean steady-state current| of the
-                # first-AP sweep (same as STEP 2 of snailfit main()); its trace
-                # CSV lands in the output folder like every other figure
+                # first-AP sweep (same as STEP 2 of snailfit main()). No trace
+                # CSV is written automatically any more - 'Save current AP'
+                # in the browser exports traces on demand instead.
                 sf.add_first_ap_steady_state_current(
                     self.abf, results,
-                    filename=self.filepath, path=self.out_dir)
+                    filename=self.filepath, path=self.out_dir,
+                    save_trace=False)
             except Exception:
                 pass
+            # CSV inputs have no channel mechanism; when a 'current column'
             self.finished_ok.emit({"results": results, "stats": stats})
         except Exception:
             tb = traceback.format_exc()
@@ -266,23 +363,55 @@ class AnalysisWorker(QThread):
             sys.stdout = old_stdout
 
 
+class MeanAPDialog(QtWidgets.QDialog):
+    """Mean-AP overlay dialog owned by MainWindow. In this PySide6 build the
+    QDialog 'closed' signal is not exposed, so closeEvent clears the owner's
+    trace payload and stale dialog reference itself."""
+
+    def __init__(self, parent: QtWidgets.QWidget | None = None):
+        super().__init__(parent)
+        self._owner: "MainWindow" = None      # set by show_mean_ap
+
+    def closeEvent(self, event):
+        owner = getattr(self, "_owner", None)
+        # (closing also hides the window; base class does that below)
+        if owner is not None:
+            try:
+                del owner._mean_data          # trace payload no longer needed
+            except AttributeError:
+                pass
+            try:
+                owner._mean_dlg = None        # keep no stale dialog reference
+            except AttributeError:
+                pass
+        QtWidgets.QDialog.closeEvent(self, event)
+
+
 # =============================================================== CSV import ==
 class CsvABF:
-    """Minimal ABF-like object for CSV inputs: first column = time, remaining
-    columns = channels; blank-line-separated blocks become separate sweeps.
-    Values are used as-is (no unit rescaling)."""
+    """Minimal ABF-like object for WIDE-FORMAT CSV inputs: the first column is
+    the shared time axis and every remaining column becomes one sweep of the
+    loaded file. Values are used as-is (no unit rescaling). The 'channel'
+    argument of setSweep has no meaning here (there is only one signal path).
+    """
 
-    def __init__(self, blocks):
-        self.blocks = blocks      # [(time_array, [channel arrays...]), ...]
-        self.sweepList = list(range(len(blocks)))
-        nch = max(len(cols) for _, cols in self.blocks)
-        self.channelNames = [f"Channel {i}" for i in range(nch)]
-        self._t, self._y = blocks[0][0], blocks[0][1][0]
+    def __init__(self, time_values, sweeps):
+        self._time = np.asarray(time_values, dtype=float)
+        self._sw = [np.asarray(v, dtype=float) for v in sweeps]
+        if not self._sw:
+            raise ValueError("CSV contains only a time column (no sweeps)")
+        self.sweepList = list(range(len(self._sw)))
+        self._t, self._y = self._time, self._sw[0]
 
     def setSweep(self, sweepNumber, channel=0):
-        t, cols = self.blocks[int(sweepNumber)]
-        self._t = t
-        self._y = cols[min(int(channel), len(cols) - 1)]
+        # one shared time base; the sweep index is clamped into range
+        self._t = self._time
+        self._y = self._sw[min(int(sweepNumber), len(self._sw) - 1)]
+
+    def column(self, i):
+        """Raw values of data-column i (0-based) — lets the GUI use one
+        column as a current recording for CSV inputs."""
+        return self._sw[min(int(i), len(self._sw) - 1)]
 
     @property
     def sweepX(self):
@@ -294,40 +423,63 @@ class CsvABF:
 
 
 def _parse_csv(path):
-    """Parse CSV/TSV/TXT where the first column is time and the remaining
-    columns are channels; blank lines separate sweeps. Raises ValueError with
-    a readable message on bad input."""
-    rows_acc, blocks = [], []
-
-    def flush():
-        if rows_acc:
-            times = np.array([r[0] for r in rows_acc], dtype=float)
-            ncols = len(rows_acc[0][1])
-            cols = [np.array([r[1][i] for r in rows_acc], dtype=float)
-                    for i in range(ncols)]
-            blocks.append((times, cols))
-
+    """Parse a WIDE-FORMAT plain-text table: column 1 is the shared time axis
+    and every remaining column becomes one sweep of the loaded file.
+    Blank lines are skipped; a leading row whose cells are mostly non-numeric
+    is taken as a header; rows shorter than the widest are padded with NaN
+    (downstream detection tolerates missing samples).
+    Input: path to csv/tsv/txt.  Output: (time_array, [sweep arrays...]).
+    Raises ValueError with a readable message on bad input."""
+    raw_rows = []
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.reader(f)
         for row in reader:
             if not row or all(not v.strip() for v in row):
-                flush(); rows_acc.clear()
-                continue
-            try:
-                t0 = float(row[0])
-            except ValueError:
-                if rows_acc or blocks:
-                    raise ValueError(
-                        f"Non-numeric time value '{row[0]}' in column 1")
-                continue                     # header row at top: skip
-            vals = [float(v) for v in row[1:] if v.strip() != ""]
-            if not vals:
-                raise ValueError("File has a time column but no channel columns")
-            rows_acc.append((t0, vals))
-    flush()
-    if not blocks:
-        raise ValueError("No numeric data found in the file")
-    return blocks
+                continue                       # blank line: skipped
+            raw_rows.append(row)
+    if not raw_rows:
+        raise ValueError("No data rows found in the file")
+
+    def _cell(v):
+        s = v.strip()
+        if not s:
+            return np.nan
+        try:
+            return float(s)
+        except ValueError:
+            return np.nan
+
+    parsed = [[_cell(c) for c in row] for row in raw_rows]
+    # leading row that is MOSTLY non-numeric cells -> header; a majority of
+    # numeric values means it is data (single-column files must keep their row)
+    if sum(np.isfinite(parsed[0])) < len(parsed[0]) / 2:
+        parsed.pop(0)
+        if not parsed:
+            raise ValueError("The file contains only a header row")
+
+    ncol = max(len(r) for r in parsed)
+    matrix = np.full((len(parsed), ncol), np.nan, dtype=float)
+    for i_, r in enumerate(parsed):
+        matrix[i_, :len(r)] = r
+
+    time_v = matrix[:, 0]
+    if int(np.isfinite(time_v).sum()) < max(2, len(parsed) // 2):
+        raise ValueError("Column 1 (time) is mostly non-numeric — check the "
+                         "file layout; the first column must be time")
+    # drop rows whose TIME cell is empty/garbled: a stray NaN there would
+    # poison every downstream window computation (plot limits, argmin over
+    # the axis). Signal-column NaNs are kept — detection tolerates those.
+    ok_t = np.isfinite(matrix[:, 0])
+    if not ok_t.all():
+        matrix = matrix[ok_t]
+        time_v = matrix[:, 0]
+    if matrix.shape[0] < 3:
+        raise ValueError("Fewer than 3 usable rows remain after dropping "
+                         "rows with an empty time cell")
+    sweeps = [matrix[:, j] for j in range(1, ncol)]
+    if not sweeps:
+        raise ValueError("The file has only a time column (no sweep columns)")
+    return time_v, sweeps
 
 
 # ================================================================== main window
@@ -338,6 +490,7 @@ class MainWindow(QtWidgets.QMainWindow):
         super().__init__(windowTitle="SnailFit GUI")
         self.abf = None
         self.abf_path: str | None = None
+        self._about_dlg: QtWidgets.QWidget | None = None  # single About window
         self.results: list[dict] = []     # per-sweep result dicts (worker)
         self.stats: dict = {}             # global ISI stats
         self.ap_list: list[tuple[int, int]] = []   # (sweep_idx, ap_idx)
@@ -370,8 +523,9 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.btn_loadcsv = QtWidgets.QPushButton("Load CSV")
         self.btn_loadcsv.setToolTip(
-            "Import plain-text data: first column = time, remaining columns "
-            "= channels; blank lines separate sweeps")
+            "Import a wide-format text table: the first column is the shared "
+            "time axis, every remaining column becomes one sweep. A leading "
+            "non-numeric row is taken as a header.")
         self.btn_loadcsv.clicked.connect(self.load_csv)
         self.btn_options = QtWidgets.QPushButton("Options…")
         self.btn_options.clicked.connect(self.show_options)
@@ -379,8 +533,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_savefig.clicked.connect(self.save_figures)
         self.btn_savecsv = QtWidgets.QPushButton("Save CSV")
         self.btn_savecsv.clicked.connect(self.save_csv)
+
+        self.btn_about = QtWidgets.QPushButton("About")
+        self.btn_about.setToolTip(
+            "SnailFit GUI version, logo, credit and the CSV parameter "
+            "definitions table")
+        self.btn_about.clicked.connect(self.show_about)
         for b in (self.btn_upload, self.btn_loadcsv, self.btn_options,
-                  self.btn_savefig, self.btn_savecsv):
+                  self.btn_savefig, self.btn_savecsv, self.btn_about):
             top.addWidget(b)
 
         self.out_lbl = QtWidgets.QLabel()
@@ -577,15 +737,21 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _fill_channel_combos(self):
         """Populate the voltage/current channel combos from the ABF (pyabf's
-        channelList if exposed, else 0..9) and select the configured ones."""
+        channelList if exposed, else 0..9). A wide-format CSV has NO channels
+        — every column is a sweep — so exactly one 'Signal' entry is offered
+        instead of an arbitrary 0..7 list."""
+        is_csv = isinstance(getattr(self, "abf", None), CsvABF)
         chs = getattr(self.abf, "channelList", None) \
             or getattr(self.abf, "channelNames", None)
         if not chs:
-            try:
-                n = int(getattr(self.abf, "channelCount", 8))
-            except (TypeError, ValueError):
-                n = 8
-            chs = list(range(max(1, min(n, 10))))
+            if is_csv:
+                chs = [0]                       # single signal path
+            else:
+                try:
+                    n = int(getattr(self.abf, "channelCount", 8))
+                except (TypeError, ValueError):
+                    n = 8
+                chs = list(range(max(1, min(n, 10))))
         for combo, cur in ((self.combo_vch, sf.VOLTAGE_CHANNEL),
                             (self.combo_ich, sf.CURRENT_CHANNEL)):
             combo.blockSignals(True)
@@ -595,7 +761,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     ci = int(c)
                 except (TypeError, ValueError):
                     ci = i_               # named channel -> its index is data
-                label = c if isinstance(c, str) else f"Channel {c}"
+                label = c if isinstance(c, str) else (
+                    "Signal" if is_csv else f"Channel {c}")
                 combo.addItem(label, ci)
             if combo is self.combo_ich:
                 # current channel can always be cleared, whatever the module
@@ -763,6 +930,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self.btn_saveap.clicked.connect(self.save_current_ap)
         nav_row.addWidget(self.btn_saveap)
 
+        self.btn_saveaptr = QtWidgets.QPushButton("Save current AP")
+        self.btn_saveaptr.setToolTip(
+            "Export the trace of the currently displayed spike as CSV: "
+            "voltage samples within +/-1000 ms around its peak, time "
+            "relative to the peak (t = 0)")
+        self.btn_saveaptr.clicked.connect(self.save_current_ap_trace)
+        nav_row.addWidget(self.btn_saveaptr)
+
         skip_btn = QtWidgets.QPushButton("Skip this AP")
         skip_btn.setToolTip(
             "Remove the currently displayed spike from analysis and export; "
@@ -849,15 +1024,30 @@ class MainWindow(QtWidgets.QMainWindow):
         if np.isfinite(ahp_ret) and ahp_ret > pk_t:
             pe_w = max(pe_w, 1.4 * (ahp_ret - pk_t))  # baseline return + margin
 
-        lo_bound, hi_bound = float(t_[0]), float(t_[-1])
-        if prev_pt is not None:                      # never into the previous AP
-            lo_bound = max(lo_bound, 0.5 * (prev_pt + pk_t))
+        # bounds come from FINITE times only (a stray NaN time cell would
+        # otherwise leak into the axis limits and collapse the view)
+        t_fin = t_[np.isfinite(t_)]
+        lo_bound, hi_bound = ((float(t_fin[0]), float(t_fin[-1]))
+                              if t_fin.size else (float(t_[0]), float(t_[-1])))
+        # guaranteed left margin: at least three times the rise before the
+        # threshold, whichever is earlier — a small margin next to threshold
+        # must not happen even when _ap_plot_window stops near the rise onset
+        if np.isfinite(thr_val) and pk_t > thr_val:
+            ps_w = min(ps_w, thr_val - 3.0 * (pk_t - thr_val))
+        if prev_pt is not None:
+            # neighbour protection became SOFT: worst case the window bites
+            # ~15% of this duration into the previous spike's tail instead of
+            # being hard-clamped at its midpoint, which used to squeeze the
+            # left margin right up against threshold on dense trains
+            lo_bound = max(lo_bound, prev_pt - 0.15 * dur)
         if next_pt is not None:
             hi_bound = min(hi_bound, 0.5 * (pk_t + next_pt))
         ps_w, pe_w = max(ps_w, lo_bound), min(pe_w, hi_bound)
         if pe_w > ps_w:                              # extend only within bounds
-            ps = max(float(t_[0]), min(ps, ps_w))
-            pe = min(float(t_[-1]), max(pe, pe_w))
+            _ps = float(ps) if np.isfinite(ps) else np.inf   # NaN-safe union
+            _pe = float(pe) if np.isfinite(pe) else -np.inf
+            ps = max(lo_bound, min(_ps, ps_w))
+            pe = min(hi_bound, max(_pe, pe_w))
         dt_s = float(np.median(np.diff(t_))) if t_.size > 1 else 1.0
         if pe <= ps:                                 # last-resort degenerate guard
             mid = 0.5 * (pe + ps)
@@ -930,6 +1120,61 @@ class MainWindow(QtWidgets.QMainWindow):
             self._status("AP figure saved: " + ", ".join(written))
         else:
             self._status("Save AP figure cancelled or failed")
+
+    def save_current_ap_trace(self):
+        """Write the currently displayed spike's trace to a CSV file:
+        voltage samples within +/-1000 ms around its peak, time relative to
+        the peak (t = 0). Replaces the pipeline's automatic first-AP trace
+        export, which now only writes files on request."""
+        if not self.ap_list or self.cur_ap < 0 or self.abf_path is None:
+            QtWidgets.QMessageBox.information(
+                self, "Save current AP",
+                "Run detection and select a spike first.")
+            return
+        si, ai = self.ap_list[self.cur_ap]
+        sr = self.results[si]
+        ap = sr["ap_data"][ai]
+        t_ = np.asarray(sr["time"], dtype=float)
+        v_ = np.asarray(sr["voltage"], dtype=float)
+        dt = float(np.median(np.diff(t_))) if t_.size > 1 else np.nan
+        if not (np.isfinite(dt)) or dt <= 0:
+            QtWidgets.QMessageBox.warning(
+                self, "Save current AP",
+                "Sweep has an invalid sampling interval - cannot export.")
+            return
+        ctx_ms = 1000.0                    # +/- context around the peak (ms)
+        pk_t = float(ap.get("peak_time") or ap["peak_time"])
+        pk_idx = int(np.argmin(np.abs(t_ - pk_t)))
+        half = int(round(ctx_ms / dt))
+        a, b = max(0, pk_idx - half), min(len(t_), pk_idx + half + 1)
+        if b - a < 3:
+            QtWidgets.QMessageBox.warning(
+                self, "Save current AP",
+                "Peak is too close to the sweep edge to export.")
+            return
+        stem_base = os.path.splitext(os.path.basename(self.abf_path or ""))[0] \
+            or "spike"
+        default_name = (f"{stem_base}_sweep{int(sr['sweep_number'])}"
+                        f"_AP{int(float(ap.get('ap_number', ai + 1) or 0))}"
+                        f"_trace.csv")
+        path_, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "Save current AP", os.path.join(self.out_dir, default_name),
+            "CSV (*.csv)")
+        if not path_:
+            return                                   # user cancelled
+        ext = os.path.splitext(path_)[1].lower()
+        if not ext:
+            path_ += ".csv"                          # dialog can omit ext
+        try:
+            t_rel, v_seg = t_[a:b] - pk_t, v_[a:b]
+            np.savetxt(path_, np.column_stack([t_rel, v_seg]),
+                       delimiter=",", fmt="%.9g",
+                       header="time_ms,voltage_mV")
+        except Exception:
+            QtWidgets.QMessageBox.critical(
+                self, "Save current AP failed", traceback.format_exc())
+            return
+        self._status("AP trace saved: " + os.path.basename(path_))
 
     def next_ap(self):
         if self.ap_list:
@@ -1225,7 +1470,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self._append_log(f"  Mean-trace analysis failed: {err}")
 
         # ---- draw in a dialog window (embedded canvas, no plt.show) ----------
-        dlg = QtWidgets.QDialog(self)
+        dlg = MeanAPDialog(self)
         dlg.setWindowTitle("Mean AP — all detected spikes overlaid")
         dlg.resize(1000, 720)
         dlay = QtWidgets.QVBoxLayout(dlg)
@@ -1298,19 +1543,24 @@ class MainWindow(QtWidgets.QMainWindow):
         save_btn.setToolTip("Save the Mean AP overlay as PNG + SVG in the "
                             "output folder of the current file")
         save_btn.clicked.connect(self.save_mean_figure)
+        self.btn_save_meantr = QtWidgets.QPushButton("Save mean trace")
+        self.btn_save_meantr.setToolTip(
+            "Write the averaged spike train (time vs voltage, t = 0 at peak) "
+            "as CSV")
+        self.btn_save_meantr.clicked.connect(self.save_mean_trace)
         close_btn = QtWidgets.QPushButton("Close")
         close_btn.clicked.connect(dlg.close)
         btn_row = QtWidgets.QHBoxLayout()
         btn_row.addStretch(1); btn_row.addWidget(save_btn)
+        btn_row.addWidget(self.btn_save_meantr)
         btn_row.addWidget(close_btn)
         dlay.addLayout(btn_row)
 
         self._mean_cv = cv         # canvas for 'Save figure'
         self._mean_dlg = dlg      # keep a reference until closed
-        try:
-            dlg.closed.connect(lambda: setattr(self, "_mean_dlg", None))
-        except Exception:
-            pass
+        dlg._owner = self         # closeEvent clears payload + this reference
+        self._mean_data = {"t": time_axis.copy(), "v": mean_trace.copy(),
+                           "n_spikes": len(aligned)}  # trace export payload
         dlg.show()
 
     def save_mean_figure(self):
@@ -1342,6 +1592,34 @@ class MainWindow(QtWidgets.QMainWindow):
                 self, "Save figure failed", traceback.format_exc())
             return
         self._status(f"Mean AP figure saved: {os.path.basename(path)}")
+
+    def save_mean_trace(self):
+        """Export the Mean AP curve (time vs voltage, t = 0 at peak) of the
+        dialog currently open to a CSV file."""
+        data = getattr(self, "_mean_data", None)
+        if not data or data["t"].size < 2:
+            QtWidgets.QMessageBox.information(
+                self, "Save mean trace", "Open 'Mean AP' first.")
+            return
+        base = os.path.splitext(os.path.basename(self.abf_path or "data"))[0]
+        stem = f"{base}_mean_AP_trace.csv"
+        path_, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "Save mean trace", os.path.join(self.out_dir, stem),
+            "CSV (*.csv)")
+        if not path_:
+            return                                   # user cancelled
+        ext = os.path.splitext(path_)[1].lower()
+        if not ext:
+            path_ += ".csv"
+        try:
+            arr = np.column_stack([data["t"], data["v"]])
+            np.savetxt(path_, arr, delimiter=",", fmt="%.9g",
+                       header="time_ms,voltage_mV")
+        except Exception:
+            QtWidgets.QMessageBox.critical(
+                self, "Save mean trace failed", traceback.format_exc())
+            return
+        self._status("Mean trace saved: " + os.path.basename(path_))
 
     # ------------------------------------------------------ tab 3: passive ----
     def _build_passive_tab(self):
@@ -1543,20 +1821,20 @@ class MainWindow(QtWidgets.QMainWindow):
         self._file_loaded(abf_obj, path)
 
     def load_csv(self):
-        """Import plain-text data: first column = time, remaining columns are
-        channels; blank-line-separated blocks become separate sweeps."""
+        """Import a wide-format text table: the first column is the shared time
+        axis and every remaining column becomes one sweep of the loaded file."""
         path, _ = QtWidgets.QFileDialog.getOpenFileName(
             self, "Load CSV data", self.out_dir,
             "CSV / TSV / text files (*.csv *.tsv *.txt)")
         if not path:
             return
         try:
-            blocks = _parse_csv(path)
+            time_v, sweeps = _parse_csv(path)
         except Exception:
             QtWidgets.QMessageBox.critical(self, "Could not read CSV",
                                            traceback.format_exc())
             return
-        self._file_loaded(CsvABF(blocks), path, note="CSV")
+        self._file_loaded(CsvABF(time_v, sweeps), path, note="CSV")
 
     def _reset_analysis_widgets(self):
         """Empty the AP-browser and Passive-properties panels (canvases,
@@ -1608,6 +1886,15 @@ class MainWindow(QtWidgets.QMainWindow):
         self._reset_analysis_widgets()   # no stale spikes / fits from the
                                         # previous file linger in either tab
         self._fill_channel_combos()     # let the user pick V / I channels
+        if isinstance(abf_obj, CsvABF):
+            # a wide-format CSV carries no separate current recording: force
+            # '— none —' so passive / steady-state measurement can't silently
+            # re-read the voltage column and produce wrong numbers
+            sf.CURRENT_CHANNEL = None
+            i_none = next((i for i in range(self.combo_ich.count())
+                           if self.combo_ich.itemData(i) == _NO_CHANNEL), None)
+            if i_none is not None:
+                self.combo_ich.setCurrentIndex(i_none)
         # adopt the freshly selected channels right away so the waterfall
         # shows up immediately ('Apply channels' can still refine them later)
         self._v_ch = int(self.combo_vch.currentData() or 0)
@@ -1719,6 +2006,26 @@ class MainWindow(QtWidgets.QMainWindow):
                      f"{n_aps} spikes detected")
 
     # ----------------------------------------------------------- output ------
+    def show_about(self):
+        """Open the About window (logo, version, credit, project link and
+        a button for the CSV parameter definitions table). Re-clicking
+        re-raises the already-open window instead of stacking copies."""
+        prev = getattr(self, "_about_dlg", None)
+        if prev is not None and prev.isVisible():   # already open: raise it
+            prev.raise_()
+            prev.activateWindow()
+            return
+        dlg = SnailAboutDialog(self)
+        self._about_dlg = dlg
+        try:                                       # forget it once destroyed
+            dlg.destroyed.connect(
+                lambda *a: setattr(self, "_about_dlg", None))
+        except Exception:
+            pass
+        pw_ = self.frameGeometry().center()       # center over this window
+        dlg.move(pw_.x() - dlg.width() // 2, pw_.y() - dlg.height() // 2)
+        dlg.show(); dlg.raise_(); dlg.activateWindow()
+
     def update_out_lbl(self):
         self.out_lbl.setText("Output: " + self.out_dir)
 
@@ -2159,6 +2466,246 @@ class ApFindDialog(QtWidgets.QDialog):
         return opts
 
 
+
+class CsvParamsDialog(QtWidgets.QDialog):
+    """Read-only table of every CSV output column's definition. The data is
+    the embedded CSV_PARAM_DEFS list (from par_table.docx), so no external
+    files or python-docx are needed at runtime. Inputs: none; Output: dialog."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("CSV parameters definitions")
+        self.resize(780, 480)
+        lay = QtWidgets.QVBoxLayout(self)
+        tbl = QtWidgets.QTableWidget(0, 4)   # 'No.' numbering dropped as
+                                             # redundant (headers name columns)
+        tbl.setHorizontalHeaderLabels(["CSV header", "Units",
+                                       "Level", "Description"])
+        try:
+            from PySide6.QtWidgets import QAbstractItemView
+            tbl.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        except Exception:
+            pass
+        lay.addWidget(tbl, 1)
+        for n_, hdr, units_, level_, desc_ in CSV_PARAM_DEFS:
+            r = tbl.rowCount()
+            tbl.insertRow(r)
+            if n_ == "#section#":          # group separator row (no spans!)
+                for c_ in range(4):         # a mid-table span silently broke
+                    it = QtWidgets.QTableWidgetItem("")
+                    it.setFlags(QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsEnabled)
+                    tbl.setItem(r, c_, it)
+                it = tbl.item(r, 0)         # the note itself lives here
+                it.setText(hdr)
+                try:
+                    f = it.font(); f.setItalic(True); it.setFont(f)
+                except Exception:
+                    pass
+                try:
+                    from PySide6.QtGui import QColor, QPalette
+                    p = QPalette()
+                    p.setColor(QPalette.Base, QColor(234, 240, 249))
+                    it.setPalette(p)
+                except Exception:
+                    pass
+
+            else:
+                cols_ = [hdr, units_, level_, desc_]
+                for c_, txt in enumerate(cols_):
+                    it = QtWidgets.QTableWidgetItem(txt)
+                    it.setFlags(QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsEnabled)
+                    try:
+                        it.setWordWrap(True)      # wrap long descriptions
+                    except AttributeError:
+                        pass
+                    tbl.setItem(r, c_, it)
+        for i_, w in enumerate((380, 70, 70, 0)):   # first col carries section notes
+            if w:
+                tbl.setColumnWidth(i_, w)
+        btn_row = QtWidgets.QHBoxLayout()
+        btn_row.addStretch(1)
+        close_ = QtWidgets.QPushButton("Close")
+        close_.clicked.connect(self.close)
+        btn_row.addWidget(close_)
+        lay.addLayout(btn_row)
+
+
+def _open_url(url_: str) -> None:
+    """Open a URL in the system browser (best effort; failures are logged,
+    never fatal — e.g. no browser registered in headless runs)."""
+    try:
+        QtWidgets.QDesktopServices.openUrl(QtCore.QUrl(url_))
+    except Exception as _e:
+        print(f"[about] could not open link: {_e}")
+
+
+class SnailLinkLabel(QtWidgets.QLineEdit):
+    """The project URL shown in the About window: plain text styled like a
+    hyperlink (underlined, theme-aware colour) that is BOTH clickable — a left
+    click without dragging opens the page — and selectable/copyable. A QLabel
+    cannot be mouse-selected and QLineEdit has no 'clicked' signal in this
+    PySide6 build, so click-vs-drag is resolved on release."""
+
+    _URL = "https://github.com/asenicos/snailfit"
+
+    def __init__(self, parent=None):
+        super().__init__(self._URL, parent)
+        self.setReadOnly(True)          # QLineEdit is not a QFrame; its flat
+                                        # look comes from the stylesheet below
+        self.setAlignment(QtCore.Qt.AlignCenter)
+        self.setCursor(QtCore.Qt.PointingHandCursor)
+        try:
+            f_ = self.font(); f_.setUnderline(True); self.setFont(f_)
+        except Exception:
+            pass
+        # theme-aware link colour (light vs dark window palette)
+        from PySide6 import QtGui as _qtg
+        try:
+            bg_ = self.palette().color(_qtg.QPalette.Window).lightness()
+        except Exception:
+            bg_ = 255
+        col_ = "#1d4ed8" if bg_ > 128 else "#60a5fa"
+        self.setStyleSheet(
+            f"QLineEdit {{ background: transparent; border: none; "
+            f"color: {col_}; }}")
+        self.setToolTip("Click to open the project page (text is selectable)")
+
+    def mousePressEvent(self, event):
+        super().mousePressEvent(event)          # selection machinery stays on
+
+    def mouseReleaseEvent(self, event):
+        if (event.button() == QtCore.Qt.LeftButton
+                and not self.hasSelectedText()):   # click, not a drag-selection
+            _open_url(self._URL)
+        else:
+            super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        super().mouseDoubleClickEvent(event)       # selects the word ...
+        if event.button() == QtCore.Qt.LeftButton:   # ... and also opens the link
+            _open_url(self._URL)
+
+
+class SnailAboutDialog(QtWidgets.QDialog):
+    """About window: logo, GUI version, credit line and project link rendered
+    as clickable *and* selectable text (SnailLinkLabel); a button opens the
+    CSV parameter definitions table. A real dialog (own title bar, non-modal)
+    so detection can run behind it. Inputs: none; Output: dialog shown via
+    show()."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("About")
+        self.resize(560, 430)
+        self._params_dlg = None      # keep the definitions window alive
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.setContentsMargins(24, 18, 24, 18)
+
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        cands_ = [os.path.join(base_dir, n_) for n_ in (
+            LOGO_FILE_NAME, "snailfit_logo.jpg", "snailfit_logo.jpeg")]
+        cand = next((c_ for c_ in cands_
+                     if os.path.isfile(c_) and os.path.getsize(c_) > 0), "")
+        self.logo_lbl = QtWidgets.QLabel()
+        pm_ = None            # QPixmap/QImage live in QtGui; the QtWidgets
+                              # namespace lacks them in this PySide6 build,
+                              # which used to raise a silently caught error
+        reason_ = ""
+        if cand:
+            try:
+                from PySide6 import QtGui as _qtg2
+                img_ = _qtg2.QImage(os.path.normpath(cand))
+                if not img_.isNull():
+                    pm_ = _qtg2.QPixmap.fromImage(img_)
+                else:
+                    reason_ = f"could not decode {cand}"
+            except Exception as _e_:
+                reason_ = f"{type(_e_).__name__}: {_e_}"   # logged, not silent
+        if pm_ is not None:
+            self.logo_lbl.setPixmap(pm_)      # your real logo file
+        elif cand:                            # found, but undecodable
+            self._logo_hint(reason_)
+        else:                                 # no image beside this script
+            self._logo_hint("snailfit_logo.png / .jpg / .jpeg not found "
+                            "next to this script")
+        print(f"[snailfit-gui] About logo: "
+              f"{reason_ or ('loaded ' + cand if cand else 'none found')}")
+        self.logo_lbl.setAlignment(QtCore.Qt.AlignCenter)
+        lay.addWidget(self.logo_lbl, 1)
+
+        title = QtWidgets.QLabel(f"SnailFit GUI {SNAILFIT_GUI_VERSION}")
+        try:
+            tf_ = title.font(); tf_.setPointSize(18); tf_.setWeight(75)
+            title.setFont(tf_)
+        except Exception:
+            pass
+        title.setAlignment(QtCore.Qt.AlignCenter)
+        lay.addWidget(title)
+
+        credit = QtWidgets.QLabel(
+            "Snailfit — an open automatic tool for measuring biophysical "
+            "parameters from electrophysiological recordings")
+        credit.setWordWrap(True)
+        try:
+            cf_ = credit.font(); cf_.setPointSize(11); credit.setFont(cf_)
+        except Exception:
+            pass
+        credit.setAlignment(QtCore.Qt.AlignCenter)
+        lay.addWidget(credit)
+
+        # project link: clickable *and* selectable text, not a button
+        self.link_lbl = SnailLinkLabel(self)
+        try:
+            lf_ = self.link_lbl.font(); lf_.setPointSize(10)
+            self.link_lbl.setFont(lf_)     # match the credit-line size range
+        except Exception:
+            pass
+        link_row = QtWidgets.QHBoxLayout()
+        link_row.addStretch(1)
+        link_row.addWidget(self.link_lbl, 1)
+        link_row.addStretch(1)
+        lay.addLayout(link_row)
+
+        row_ = QtWidgets.QHBoxLayout()
+        row_.addStretch(1)
+        def_btn = QtWidgets.QPushButton("CSV parameters definitions")
+        def_btn.setToolTip("Open the table describing every CSV output column")
+        def_btn.clicked.connect(self._open_params)
+        row_.addWidget(def_btn)
+        close_b = QtWidgets.QPushButton("Close")
+        close_b.clicked.connect(self.close)
+        row_.addWidget(close_b)
+        lay.addLayout(row_)
+
+    def _logo_hint(self, text_: str):
+        """Understated grey italic note where the logo would sit; replaces
+        the removed built-in vector drawing when no usable image exists."""
+        self.logo_lbl.setText(text_)
+        f_ = self.logo_lbl.font(); f_.setPointSize(9); f_.setItalic(True)
+        self.logo_lbl.setFont(f_)      # small italic, not a graphic
+        self.logo_lbl.setStyleSheet("color: #808080;")
+
+    def _open_github(self):
+        """Open the project page in the system browser (best effort)."""
+        _open_url(SnailLinkLabel._URL)
+
+    def _open_params(self):
+        """Open the CSV parameter definitions dialog. A closed (or parent-
+        destroyed) reference must never swallow a click again: raise it only
+        while it is actually visible, otherwise build a fresh one."""
+        dlg = getattr(self, "_params_dlg", None)
+        try:
+            alive = (dlg is not None and dlg.winId() != 0
+                     and dlg.isVisible())
+        except RuntimeError:                # died with the About window itself
+            dlg = None
+        if alive:
+            dlg.raise_()
+            dlg.activateWindow()
+            return
+        dlg = CsvParamsDialog(self)
+        self._params_dlg = dlg
+        dlg.show(); dlg.raise_(); dlg.activateWindow()
 
 class OptionsDialog(QtWidgets.QDialog):
     """Main options dialog: sweeps / identity / figure output, plus buttons
