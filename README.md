@@ -11,7 +11,7 @@ electrophysiology, neuroinformatic tool, spike detection, passive membrane prope
 Snailfit is uploaded to GitHub for community review, not published yet.
 
 ## Installation
-If you don't planning to deploy a Python environment, but want to run a program, use executable files for SnailFit ver. 1.0 for Win10 x64, Linux and MacOS (appears later) from release (links at the right side of the window).
+If you don't planning to deploy a Python environment, but want to run a program, use executable files for SnailFit ver. 1.0 for Win10 x64, Linux and MacOS (appears later) from <a href=https://github.com/asenicos/snailfit/releases/tag/SnailFit>release</a> (links at the right side of the window).
 
 To run the code, you need Python 3 installed in your system (we wrote and tested tool in Python 3.8 and 3.14). If you do not have Python on your PC, we recommend downloading and installing the Miniconda package:
 
