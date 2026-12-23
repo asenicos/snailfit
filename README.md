@@ -36,7 +36,7 @@ Then you go to "AP Browser" tab to check if the parameters of detected spikes ar
 _Example window of AP Browser_
 
 In "Passive Properties" tab, if you have current channel and markers are set correctly, you can calculate Tau for you hyperpolarizing step by exponential fit (Rin calculated from steady-state region). 
-![passive](https://github.com/asenicos/snailfit/blob/c81397afe3ea657bb39fd70e8897e8ed3ae28b71/snailfit_passive.png)
+![passive](https://github.com/asenicos/snailfit/blob/563900bc15ac6718282d0783d8353c7af4672ad5/snailfit_passive.png)
 _Example window of Passive Properties_
 
 All the way there are options to save figures for current results, and finally, if you are satisfied with results, save final table with "Save CSV" button.
