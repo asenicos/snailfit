@@ -8,10 +8,12 @@ Snailfit is an open Python 3-written neuroinformatic tool with optional PySide6/
 electrophysiology, neuroinformatic tool, spike detection, passive membrane properties, spikes’ kinetic.
 
 ## Current status
-Snailfit is uploaded to GitHub for community revision, not published yet.
+Snailfit is uploaded to GitHub for community review, not published yet.
 
 ## Installation
-To run the tool, you need Python 3 installed in your system (we wrote and tested tool in Python 3.8 and 3.14). If you do not have Python on your PC, we recommend downloading and installing the Miniconda package:
+If you don't planning to deploy a Python environment, but want to run a program, use executable files for SnailFit ver. 1.0 for Win10 x64, Linux and MacOS (appears later) from release (links at the right side of the window).
+
+To run the code, you need Python 3 installed in your system (we wrote and tested tool in Python 3.8 and 3.14). If you do not have Python on your PC, we recommend downloading and installing the Miniconda package:
 
  `install miniconda`
 
